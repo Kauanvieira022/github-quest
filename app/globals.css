@@ -33,6 +33,30 @@ body {
   font-family: var(--font-sans);
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: var(--night);
+  font-size: 11px;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:where(a, button, input):focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
 button,
 input {
   font: inherit;
@@ -124,7 +148,7 @@ a {
 }
 
 .header-progress span:first-child {
-  min-width: 40px;
+  min-width: 48px;
   padding: 6px 8px;
   border-radius: 999px;
   background: var(--lime);
@@ -670,6 +694,11 @@ a {
   padding: 13px;
 }
 
+.module-track {
+  display: grid;
+  gap: 4px;
+}
+
 .module-list-head {
   display: flex;
   align-items: center;
@@ -694,11 +723,17 @@ a {
   padding: 11px;
   border-radius: 11px;
   background: transparent;
+  cursor: pointer;
   text-align: left;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
-.module-row:not(:last-child) {
-  margin-bottom: 4px;
+.module-row:not(.active):not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: translateX(2px);
 }
 
 .module-row:disabled {
@@ -762,6 +797,16 @@ a {
 
 .current-lesson {
   padding: 42px 45px;
+}
+
+.module-panel {
+  min-width: 0;
+  border-radius: 17px;
+}
+
+.module-panel:focus-visible {
+  outline: 3px solid rgba(143, 124, 255, 0.7);
+  outline-offset: 4px;
 }
 
 .lesson-topline {
@@ -4365,13 +4410,11 @@ a {
   }
 
   .module-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
+    display: block;
   }
 
-  .module-list-head {
-    grid-column: span 2;
+  .module-track {
+    grid-template-columns: 1fr 1fr;
   }
 
   .project-flow {
@@ -4497,10 +4540,31 @@ a {
 
   .module-list {
     display: block;
+    overflow: hidden;
   }
 
   .module-list-head {
     display: flex;
+  }
+
+  .module-track {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    scroll-padding-inline: 2px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #b8b3a8 transparent;
+  }
+
+  .module-row {
+    min-width: min(255px, 78vw);
+    scroll-snap-align: start;
+  }
+
+  .module-row:not(.active):not(:disabled):hover {
+    transform: translateY(-2px);
   }
 
   .current-lesson {

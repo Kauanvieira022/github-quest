@@ -1,6 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FormEvent,
+  KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import dynamic from "next/dynamic";
 import { BranchLesson } from "./components/BranchLesson";
 import { CommitLesson } from "./components/CommitLesson";
@@ -187,6 +194,7 @@ export default function Home() {
   const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
   const terminalEnd = useRef<HTMLDivElement>(null);
   const terminalInput = useRef<HTMLInputElement>(null);
+  const terminalMounted = useRef(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("github-quest-lab");
@@ -222,6 +230,10 @@ export default function Home() {
   }, [hydrated, statusChecked, terminalState]);
 
   useEffect(() => {
+    if (!terminalMounted.current) {
+      terminalMounted.current = true;
+      return;
+    }
     terminalEnd.current?.scrollIntoView({ behavior: "smooth" });
   }, [entries]);
 
@@ -240,6 +252,10 @@ export default function Home() {
   const lessonProgress = Math.round(
     (completedSteps / missionSteps.length) * 100,
   );
+  const activeModuleIndex = modules.findIndex(
+    (module) => module.number === activeModule,
+  );
+  const activeModuleData = modules[activeModuleIndex];
 
   function addEntry(entry: TerminalEntry) {
     setEntries((current) => [...current, entry]);
@@ -420,8 +436,38 @@ export default function Home() {
     document.querySelector("#curso")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  function navigateModules(
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) {
+    let nextIndex: number | null = null;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % modules.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + modules.length) % modules.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = modules.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextModule = modules[nextIndex];
+    setActiveModule(nextModule.number);
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(
+        `#module-tab-${nextModule.number}`,
+      )?.focus();
+    });
+  }
+
   return (
     <main>
+      <a className="skip-link" href="#conteudo-principal">
+        Pular para o conteúdo
+      </a>
       <header className="site-header">
         <a className="logo" href="#inicio" aria-label="GitHub Quest — início">
           <span className="logo-mark">GQ</span>
@@ -432,24 +478,32 @@ export default function Home() {
           <a href="#laboratorio">Laboratório</a>
           <a href="#projeto">Projeto real</a>
         </nav>
-        <button className="header-progress" onClick={scrollToCourse}>
-          <span>{lessonProgress}%</span>
+        <button
+          className="header-progress"
+          onClick={scrollToCourse}
+          aria-label={`Continuar no módulo ${activeModule} de ${modules.length}: ${activeModuleData.title}`}
+        >
+          <span>{activeModule}/{modules.length.toString().padStart(2, "0")}</span>
           <span>continuar jornada</span>
         </button>
       </header>
 
-      <section className="hero" id="inicio">
+      <section className="hero" id="inicio" aria-labelledby="hero-title">
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-scene" aria-hidden="true">
           <GitGraphScene />
         </div>
-        <div className="hero-content page-shell">
+        <div
+          className="hero-content page-shell"
+          id="conteudo-principal"
+          tabIndex={-1}
+        >
           <div className="hero-copy">
             <span className="overline">
               <span />
               APRENDA FAZENDO
             </span>
-            <h1>
+            <h1 id="hero-title">
               Git não precisa
               <br />
               parecer <em>difícil.</em>
@@ -550,11 +604,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="course-section page-shell" id="curso">
+      <section
+        className="course-section page-shell"
+        id="curso"
+        aria-labelledby="course-title"
+      >
         <div className="section-intro">
           <div>
             <span className="section-number">01 / A JORNADA</span>
-            <h2>Do primeiro commit ao open source</h2>
+            <h2 id="course-title">Do primeiro commit ao open source</h2>
           </div>
           <p>
             Cada módulo explica uma parte do fluxo e termina com uma missão
@@ -566,31 +624,47 @@ export default function Home() {
           <aside className="module-list" aria-label="Módulos do curso">
             <div className="module-list-head">
               <span>TRILHA COMPLETA</span>
-              <strong>{modules.length} módulos</strong>
+              <strong>Módulo {activeModule} de {modules.length.toString().padStart(2, "0")}</strong>
             </div>
-            {modules.map((module) => (
-              <button
-                className={`module-row ${activeModule === module.number ? "active" : ""}`}
-                key={module.number}
-                disabled={!module.available}
-                onClick={() => setActiveModule(module.number)}
-              >
-                <span className="module-icon">{module.icon}</span>
-                <span className="module-copy">
-                  <small>MÓDULO {module.number}</small>
-                  <strong>{module.title}</strong>
-                </span>
-                <span className="module-meta">
-                  {activeModule === module.number
-                    ? "ABERTO"
-                    : module.available
-                      ? "DISPONÍVEL"
-                      : `${module.lessons} AULAS`}
-                </span>
-              </button>
-            ))}
+            <div className="module-track" role="tablist" aria-label="Trilha do curso">
+              {modules.map((module, index) => (
+                <button
+                  className={`module-row ${activeModule === module.number ? "active" : ""}`}
+                  id={`module-tab-${module.number}`}
+                  key={module.number}
+                  role="tab"
+                  aria-selected={activeModule === module.number}
+                  aria-controls="module-panel"
+                  tabIndex={activeModule === module.number ? 0 : -1}
+                  title={module.description}
+                  disabled={!module.available}
+                  onClick={() => setActiveModule(module.number)}
+                  onKeyDown={(event) => navigateModules(event, index)}
+                >
+                  <span className="module-icon">{module.icon}</span>
+                  <span className="module-copy">
+                    <small>MÓDULO {module.number}</small>
+                    <strong>{module.title}</strong>
+                  </span>
+                  <span className="module-meta">
+                    {activeModule === module.number
+                      ? "ABERTO"
+                      : module.available
+                        ? `${module.lessons} AULAS`
+                        : "EM BREVE"}
+                  </span>
+                </button>
+              ))}
+            </div>
           </aside>
 
+          <div
+            className="module-panel"
+            id="module-panel"
+            role="tabpanel"
+            aria-labelledby={`module-tab-${activeModule}`}
+            tabIndex={0}
+          >
           {activeModule === "01" ? (
           <article className="current-lesson">
             <div className="lesson-topline">
@@ -653,6 +727,7 @@ export default function Home() {
           ) : (
             <OpenSourceLesson />
           )}
+          </div>
         </div>
       </section>
 
