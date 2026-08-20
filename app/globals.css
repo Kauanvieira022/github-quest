@@ -132,6 +132,21 @@ a {
   color: var(--lime);
 }
 
+.site-header nav a.active {
+  color: var(--white);
+}
+
+.site-header nav a.active::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  display: block;
+  margin: 7px auto 0;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px rgba(200, 241, 58, 0.7);
+}
+
 .header-progress {
   display: flex;
   align-items: center;
@@ -169,6 +184,79 @@ a {
   color: var(--white);
   position: relative;
   overflow: hidden;
+}
+
+.route-hero {
+  min-height: 570px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 76% 38%, rgba(143, 124, 255, 0.23), transparent 31%),
+    radial-gradient(circle at 18% 86%, rgba(200, 241, 58, 0.1), transparent 26%),
+    var(--night);
+  color: var(--white);
+}
+
+.route-hero-project {
+  background:
+    radial-gradient(circle at 74% 30%, rgba(255, 117, 72, 0.18), transparent 31%),
+    radial-gradient(circle at 20% 84%, rgba(143, 124, 255, 0.14), transparent 28%),
+    var(--night);
+}
+
+.route-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(12, 16, 23, 0.92), transparent 74%);
+  pointer-events: none;
+}
+
+.route-hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 72% 50%, black, transparent 62%);
+}
+
+.route-hero-content {
+  z-index: 1;
+  padding-top: 82px;
+}
+
+.route-hero-content h1 {
+  max-width: 930px;
+  margin: 24px 0;
+  font-size: clamp(58px, 7vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -0.075em;
+}
+
+.route-hero-content h1 em {
+  color: var(--lime);
+  font-style: normal;
+}
+
+.route-hero-project .route-hero-content h1 em {
+  color: var(--orange);
+}
+
+.route-hero-content > p {
+  max-width: 620px;
+  margin: 0;
+  color: #9fa8b5;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.route-content {
+  scroll-margin-top: 20px;
 }
 
 .hero::before {
@@ -4331,6 +4419,43 @@ a {
   background: #232a34;
 }
 
+.route-next {
+  padding-block: 90px;
+  text-align: center;
+}
+
+.route-next .page-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.route-next > .page-shell > span {
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.route-next h2 {
+  max-width: 760px;
+  margin: 18px 0 28px;
+  font-size: clamp(38px, 5vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.route-next-dark {
+  border-top: 1px solid var(--line-dark);
+  background: var(--night-soft);
+  color: var(--white);
+}
+
+.route-next .primary-button {
+  width: auto;
+}
+
 .site-footer {
   min-height: 115px;
   display: flex;
@@ -4451,6 +4576,22 @@ a {
 
   .hero {
     min-height: auto;
+  }
+
+  .route-hero {
+    min-height: 540px;
+  }
+
+  .route-hero-content {
+    padding-top: 110px;
+  }
+
+  .route-hero-content h1 {
+    font-size: clamp(48px, 14vw, 66px);
+  }
+
+  .route-hero-content > p {
+    font-size: 14px;
   }
 
   .hero-content {
