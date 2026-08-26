@@ -28,7 +28,7 @@ function createPath(
   });
   geometries.push(geometry);
   materials.push(material);
-  return new THREE.Mesh(geometry, material);
+  return { curve, mesh: new THREE.Mesh(geometry, material) };
 }
 
 export function GitGraphScene() {
@@ -55,6 +55,7 @@ export function GitGraphScene() {
 
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.className = "git-graph-canvas";
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.appendChild(renderer.domElement);
@@ -73,7 +74,7 @@ export function GitGraphScene() {
       geometries,
       materials,
     );
-    graph.add(mainPath);
+    graph.add(mainPath.mesh);
 
     const upperPath = createPath(
       [
@@ -87,7 +88,7 @@ export function GitGraphScene() {
       geometries,
       materials,
     );
-    graph.add(upperPath);
+    graph.add(upperPath.mesh);
 
     const lowerPath = createPath(
       [
@@ -101,7 +102,25 @@ export function GitGraphScene() {
       geometries,
       materials,
     );
-    graph.add(lowerPath);
+    graph.add(lowerPath.mesh);
+
+    const signalGeometry = new THREE.IcosahedronGeometry(0.075, 1);
+    geometries.push(signalGeometry);
+
+    const signalDefinitions = [
+      { curve: mainPath.curve, color: 0xc8f13a, offset: 0 },
+      { curve: upperPath.curve, color: 0x8f7cff, offset: 0.34 },
+      { curve: lowerPath.curve, color: 0xff7548, offset: 0.67 },
+    ];
+
+    const signals = signalDefinitions.map(({ curve, color, offset }) => {
+      const material = new THREE.MeshBasicMaterial({ color });
+      materials.push(material);
+      const signal = new THREE.Mesh(signalGeometry, material);
+      signal.userData = { curve, offset };
+      graph.add(signal);
+      return signal;
+    });
 
     const sphereGeometry = new THREE.IcosahedronGeometry(0.14, 2);
     const coreGeometry = new THREE.IcosahedronGeometry(0.062, 1);
@@ -184,8 +203,14 @@ export function GitGraphScene() {
     headRing.position.set(1.2, 0, 0);
     graph.add(headRing);
 
+    const headOrbit = new THREE.Mesh(ringGeometry, ringMaterial);
+    headOrbit.position.copy(headRing.position);
+    headOrbit.rotation.x = Math.PI / 2;
+    headOrbit.scale.setScalar(1.55);
+    graph.add(headOrbit);
+
     const particleGeometry = new THREE.BufferGeometry();
-    const particleCount = 110;
+    const particleCount = window.innerWidth < 720 ? 64 : 110;
     const particlePositions = new Float32Array(particleCount * 3);
 
     for (let index = 0; index < particleCount; index += 1) {
@@ -241,8 +266,11 @@ export function GitGraphScene() {
     }
 
     function handlePointer(event: PointerEvent) {
-      pointer.x = (event.clientX / window.innerWidth - 0.5) * 2;
-      pointer.y = (event.clientY / window.innerHeight - 0.5) * 2;
+      const currentHost = hostRef.current;
+      if (!currentHost) return;
+      const bounds = currentHost.getBoundingClientRect();
+      pointer.x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+      pointer.y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
       targetRotation.y = -0.24 + pointer.x * 0.13;
       targetRotation.x = -0.12 + pointer.y * 0.08;
     }
@@ -253,6 +281,19 @@ export function GitGraphScene() {
       graph.position.y = Math.sin(time * 0.00045) * 0.08;
       particles.rotation.y = time * 0.000018;
       headRing.rotation.z = time * 0.00035;
+      headOrbit.rotation.z = -time * 0.00024;
+      headOrbit.rotation.y = time * 0.00018;
+
+      signals.forEach((signal) => {
+        const { curve, offset } = signal.userData as {
+          curve: THREE.CatmullRomCurve3;
+          offset: number;
+        };
+        const progress = (time * 0.000085 + offset) % 1;
+        signal.position.copy(curve.getPointAt(progress));
+        const pulse = 1 + Math.sin(time * 0.004 + offset * 8) * 0.22;
+        signal.scale.setScalar(pulse);
+      });
 
       nodes.forEach((node, index) => {
         const pulse = 1 + Math.sin(time * 0.0018 + index * 0.7) * 0.045;
@@ -264,7 +305,7 @@ export function GitGraphScene() {
     }
 
     function syncAnimation() {
-      const shouldAnimate = visible && !reducedMotion.matches;
+      const shouldAnimate = visible && !document.hidden && !reducedMotion.matches;
       renderer.setAnimationLoop(shouldAnimate ? render : null);
       if (!shouldAnimate) render();
     }
@@ -279,6 +320,7 @@ export function GitGraphScene() {
     intersectionObserver.observe(host);
 
     window.addEventListener("pointermove", handlePointer, { passive: true });
+    document.addEventListener("visibilitychange", syncAnimation);
     reducedMotion.addEventListener("change", syncAnimation);
     resize();
     syncAnimation();
@@ -286,6 +328,7 @@ export function GitGraphScene() {
     return () => {
       renderer.setAnimationLoop(null);
       window.removeEventListener("pointermove", handlePointer);
+      document.removeEventListener("visibilitychange", syncAnimation);
       reducedMotion.removeEventListener("change", syncAnimation);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

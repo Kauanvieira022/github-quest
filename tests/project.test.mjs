@@ -5,13 +5,25 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 test("presents GitHub Quest as an interactive Git course", async () => {
-  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  const [page, laboratory, project, header] = await Promise.all([
+    readFile(new URL("app/page.tsx", root), "utf8"),
+    readFile(new URL("app/laboratorio/page.tsx", root), "utf8"),
+    readFile(new URL("app/projeto/page.tsx", root), "utf8"),
+    readFile(new URL("app/components/SiteHeader.tsx", root), "utf8"),
+  ]);
 
-  assert.match(page, /Git não precisa/);
-  assert.match(page, /Seu primeiro repositório/);
-  assert.match(page, /git init/);
-  assert.match(page, /git commit -m/);
-  assert.match(page, /O curso também pratica o que ensina/);
+  assert.match(page, /Aprenda Git/);
+  assert.match(page, /href="\/laboratorio"/);
+  assert.match(header, /href="\/projeto"/);
+  assert.doesNotMatch(page, /className="lab-section"/);
+  assert.doesNotMatch(page, /className="real-project-section/);
+  assert.match(laboratory, /Seu primeiro repositório/);
+  assert.match(laboratory, /git init/);
+  assert.match(laboratory, /git commit -m/);
+  assert.match(laboratory, /body\.scrollTo/);
+  assert.doesNotMatch(laboratory, /scrollIntoView/);
+  assert.match(project, /O curso pratica/);
+  assert.match(project, /Achievements como consequência/);
 });
 
 test("includes the interactive commit message laboratory", async () => {
