@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { KeyboardEvent, useState } from "react";
+import { KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import { BranchLesson } from "./components/BranchLesson";
 import { CommitLesson } from "./components/CommitLesson";
@@ -12,6 +12,10 @@ import { RemoteLesson } from "./components/RemoteLesson";
 import { TeamLesson } from "./components/TeamLesson";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
+import { useCourseProgress } from "./components/CourseProgressProvider";
+import { courseModules } from "./lib/course";
+
+const modules = courseModules;
 
 const GitGraphScene = dynamic(
   () =>
@@ -19,84 +23,15 @@ const GitGraphScene = dynamic(
   { ssr: false },
 );
 
-type Module = {
-  number: string;
-  title: string;
-  description: string;
-  lessons: number;
-  icon: string;
-  available: boolean;
-};
-
-const modules: Module[] = [
-  {
-    number: "01",
-    title: "Fundamentos",
-    description: "Entenda repositórios, arquivos e o ciclo básico do Git.",
-    lessons: 4,
-    icon: "⌁",
-    available: true,
-  },
-  {
-    number: "02",
-    title: "Commits",
-    description: "Registre mudanças pequenas, claras e fáceis de revisar.",
-    lessons: 5,
-    icon: "●",
-    available: true,
-  },
-  {
-    number: "03",
-    title: "Branches",
-    description: "Trabalhe em novas ideias sem interromper a versão principal.",
-    lessons: 5,
-    icon: "⑂",
-    available: true,
-  },
-  {
-    number: "04",
-    title: "Pull Requests",
-    description: "Proponha mudanças, receba feedback e faça merges seguros.",
-    lessons: 6,
-    icon: "⇄",
-    available: true,
-  },
-  {
-    number: "05",
-    title: "Repositórios remotos",
-    description: "Conecte o trabalho local ao GitHub com push, pull e fetch.",
-    lessons: 6,
-    icon: "↥",
-    available: true,
-  },
-  {
-    number: "06",
-    title: "Trabalho em equipe",
-    description: "Resolva conflitos, revise código e registre coautoria.",
-    lessons: 5,
-    icon: "∞",
-    available: true,
-  },
-  {
-    number: "07",
-    title: "Automação",
-    description: "Use Actions para testar, revisar e publicar com confiança.",
-    lessons: 5,
-    icon: "⚙",
-    available: true,
-  },
-  {
-    number: "08",
-    title: "Open source",
-    description: "Organize releases, comunidade, segurança e contribuições.",
-    lessons: 6,
-    icon: "✦",
-    available: true,
-  },
-];
-
 export default function Home() {
-  const [activeModule, setActiveModule] = useState("01");
+  const {
+    activeModule,
+    completedModules,
+    completionPercent,
+    setActiveModule,
+    modules: progressModules,
+  } = useCourseProgress();
+  const hasProgress = completedModules > 0 || activeModule !== "01";
 
   function scrollToCourse() {
     document.querySelector("#curso")?.scrollIntoView({ behavior: "smooth" });
@@ -121,10 +56,10 @@ export default function Home() {
     if (nextIndex === null) return;
     event.preventDefault();
     const nextModule = modules[nextIndex];
-    setActiveModule(nextModule.number);
+    setActiveModule(nextModule.id);
     window.requestAnimationFrame(() => {
       document.querySelector<HTMLButtonElement>(
-        `#module-tab-${nextModule.number}`,
+        `#module-tab-${nextModule.id}`,
       )?.focus();
     });
   }
@@ -155,21 +90,21 @@ export default function Home() {
               APRENDA FAZENDO
             </span>
             <h1 id="hero-title">
-              Git não precisa
+              Aprenda Git
               <br />
-              parecer <em>difícil.</em>
+              fazendo <em>Git.</em>
             </h1>
             <p>
-              Aprenda Git e GitHub em pequenas missões. Teste comandos com
-              segurança, entenda o que acontece e leve cada conceito para um
-              projeto de verdade.
+              GitHub Quest ensina Git e GitHub através de pequenas missões,
+              um terminal seguro e exemplos retirados do desenvolvimento real
+              do próprio projeto.
             </p>
             <div className="hero-actions">
               <button className="primary-button" onClick={scrollToCourse}>
-                Começar o curso <span>→</span>
+                {hasProgress ? "Continuar jornada" : "Começar jornada"} <span>→</span>
               </button>
-              <Link className="text-link" href="/projeto">
-                Como o projeto evolui
+              <Link className="text-link" href="/laboratorio">
+                Experimentar laboratório
               </Link>
             </div>
             <div className="hero-proof">
@@ -255,6 +190,52 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="journey-status page-shell" aria-labelledby="journey-status-title">
+        <div className="journey-status-copy">
+          <span className="section-number">SUA JORNADA</span>
+          <h2 id="journey-status-title">
+            {hasProgress ? "Continue de onde parou" : "Sua jornada começa aqui"}
+          </h2>
+          <p>
+            {hasProgress
+              ? `Módulo ${activeModule} em foco. Você concluiu ${completedModules} de ${modules.length} módulos.`
+              : "Comece entendendo como um repositório observa e registra mudanças."}
+          </p>
+        </div>
+        <div className="journey-status-progress">
+          <div className="journey-status-head">
+            <strong>{completionPercent}% concluído</strong>
+            <span>{completedModules}/{modules.length} módulos</span>
+          </div>
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-label="Progresso educacional"
+            aria-valuenow={completionPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span style={{ width: `${completionPercent}%` }} />
+          </div>
+          <small>Progresso educacional — não representa achievements oficiais do GitHub.</small>
+        </div>
+      </section>
+
+      <section className="how-it-works page-shell" aria-labelledby="how-it-works-title">
+        <div className="section-intro">
+          <div>
+            <span className="section-number">02 / COMO FUNCIONA</span>
+            <h2 id="how-it-works-title">Aprenda, pratique, aplique</h2>
+          </div>
+          <p>O GitHub Quest conecta cada conceito a uma ação concreta no projeto.</p>
+        </div>
+        <div className="how-it-works-grid">
+          <article><span>01</span><h3>Entenda o conceito</h3><p>Uma explicação curta mostra o que está acontecendo por trás do comando.</p></article>
+          <article><span>02</span><h3>Pratique sem medo</h3><p>O laboratório simula o terminal e dá feedback imediato a cada tentativa.</p></article>
+          <article><span>03</span><h3>Aplique no projeto</h3><p>Veja o mesmo fluxo no repositório real e avance com autonomia.</p></article>
+        </div>
+      </section>
+
       <section
         className="course-section page-shell"
         id="curso"
@@ -280,27 +261,32 @@ export default function Home() {
             <div className="module-track" role="tablist" aria-label="Trilha do curso">
               {modules.map((module, index) => (
                 <button
-                  className={`module-row ${activeModule === module.number ? "active" : ""}`}
-                  id={`module-tab-${module.number}`}
-                  key={module.number}
+                  className={`module-row ${activeModule === module.id ? "active" : ""} ${progressModules[module.id]?.completed ? "completed" : ""}`}
+                  id={`module-tab-${module.id}`}
+                  key={module.id}
                   role="tab"
-                  aria-selected={activeModule === module.number}
+                  aria-selected={activeModule === module.id}
                   aria-controls="module-panel"
-                  tabIndex={activeModule === module.number ? 0 : -1}
+                  tabIndex={activeModule === module.id ? 0 : -1}
                   title={module.description}
-                  disabled={!module.available}
-                  onClick={() => setActiveModule(module.number)}
+                  disabled={module.available === false}
+                  onClick={() => setActiveModule(module.id)}
                   onKeyDown={(event) => navigateModules(event, index)}
                 >
                   <span className="module-icon">{module.icon}</span>
                   <span className="module-copy">
-                    <small>MÓDULO {module.number}</small>
+                    <small>MÓDULO {module.id}</small>
                     <strong>{module.title}</strong>
+                    <span className="module-detail">
+                      {module.concepts} conceitos · 1 missão · {module.estimatedTime}
+                    </span>
                   </span>
                   <span className="module-meta">
-                    {activeModule === module.number
+                    {progressModules[module.id]?.completed
+                      ? "CONCLUÍDO"
+                      : activeModule === module.id
                       ? "ABERTO"
-                      : module.available
+                      : module.available !== false
                         ? `${module.lessons} AULAS`
                         : "EM BREVE"}
                   </span>

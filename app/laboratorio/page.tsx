@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { useCourseProgress } from "../components/CourseProgressProvider";
 
 type TerminalState = {
   initialized: boolean;
@@ -47,6 +48,7 @@ const initialEntries: TerminalEntry[] = [
 ];
 
 export default function LaboratoryPage() {
+  const { completeMission, updateMissionStep } = useCourseProgress();
   const [terminalState, setTerminalState] =
     useState<TerminalState>(initialTerminalState);
   const [entries, setEntries] = useState<TerminalEntry[]>(initialEntries);
@@ -54,6 +56,8 @@ export default function LaboratoryPage() {
   const [statusChecked, setStatusChecked] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  const [hintVisible, setHintVisible] = useState(false);
   const terminalEnd = useRef<HTMLDivElement>(null);
   const terminalInput = useRef<HTMLInputElement>(null);
   const terminalMounted = useRef(false);
@@ -150,6 +154,9 @@ export default function LaboratoryPage() {
     if (normalized === "reset") {
       setTerminalState(initialTerminalState);
       setStatusChecked(false);
+      setAttempts(0);
+      setHintVisible(false);
+      updateMissionStep("01", 0, missionSteps.length);
       addEntry({
         command: raw,
         output: ["Laboratório reiniciado. A pasta voltou ao estado inicial."],
@@ -158,8 +165,11 @@ export default function LaboratoryPage() {
       return;
     }
 
+    setAttempts((current) => current + 1);
+
     if (normalized === "git init") {
       setTerminalState((current) => ({ ...current, initialized: true }));
+      updateMissionStep("01", 1, missionSteps.length);
       addEntry({
         command: raw,
         output: terminalState.initialized
@@ -180,6 +190,7 @@ export default function LaboratoryPage() {
         return;
       }
       setTerminalState((current) => ({ ...current, fileCreated: true }));
+      updateMissionStep("01", 2, missionSteps.length);
       addEntry({ command: raw, output: ["Arquivo README.md criado."], tone: "success" });
       return;
     }
@@ -191,6 +202,7 @@ export default function LaboratoryPage() {
       }
 
       setStatusChecked(true);
+      updateMissionStep("01", 3, missionSteps.length);
       const statusOutput = terminalState.committed
         ? ["On branch main", "nothing to commit, working tree clean"]
         : terminalState.staged
@@ -213,6 +225,7 @@ export default function LaboratoryPage() {
         return;
       }
       setTerminalState((current) => ({ ...current, staged: true }));
+      updateMissionStep("01", 4, missionSteps.length);
       addEntry({
         command: raw,
         output: ["README.md foi adicionado à staging area."],
@@ -232,6 +245,7 @@ export default function LaboratoryPage() {
       }
       const message = normalized.match(/^git commit -m ["'](.+)["']$/)?.[1];
       setTerminalState((current) => ({ ...current, committed: true }));
+      completeMission("01", missionSteps.length);
       addEntry({
         command: raw,
         output: [
@@ -260,6 +274,16 @@ export default function LaboratoryPage() {
       output: [`quest: comando não reconhecido: ${raw}`, 'Digite "help".'],
       tone: "warning",
     });
+  }
+
+  function resetMission() {
+    setTerminalState(initialTerminalState);
+    setStatusChecked(false);
+    setEntries(initialEntries);
+    setCommand("");
+    setAttempts(0);
+    setHintVisible(false);
+    updateMissionStep("01", 0, missionSteps.length);
   }
 
   async function copyCommand(value: string) {
@@ -334,6 +358,19 @@ export default function LaboratoryPage() {
                   <p>{terminalState.committed ? "Você criou um repositório e registrou seu primeiro estado." : "Complete os cinco passos no terminal."}</p>
                 </div>
               </div>
+              <div className="mission-done-box">
+                <strong>Definição de pronto</strong>
+                <p>A missão está concluída quando os cinco passos aparecem como feitos e o primeiro commit existe no histórico.</p>
+              </div>
+              <div className="mission-actions">
+                {attempts >= 2 && !terminalState.committed && (
+                  <button className="hint-button" onClick={() => setHintVisible((visible) => !visible)}>
+                    {hintVisible ? "Ocultar dica" : "Ver uma dica"}
+                  </button>
+                )}
+                <button className="reset-button" onClick={resetMission}>Reiniciar missão</button>
+              </div>
+              {hintVisible && <p className="mission-hint">Dica: siga a ordem da lista. Primeiro inicialize o repositório, depois crie e prepare o arquivo antes de registrar o commit.</p>}
             </aside>
 
             <div className="interactive-terminal" onClick={() => terminalInput.current?.focus()}>

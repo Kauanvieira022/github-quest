@@ -5,15 +5,16 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 test("presents GitHub Quest as an interactive Git course", async () => {
-  const [page, laboratory, project] = await Promise.all([
+  const [page, laboratory, project, header] = await Promise.all([
     readFile(new URL("app/page.tsx", root), "utf8"),
     readFile(new URL("app/laboratorio/page.tsx", root), "utf8"),
     readFile(new URL("app/projeto/page.tsx", root), "utf8"),
+    readFile(new URL("app/components/SiteHeader.tsx", root), "utf8"),
   ]);
 
-  assert.match(page, /Git não precisa/);
+  assert.match(page, /Aprenda Git/);
   assert.match(page, /href="\/laboratorio"/);
-  assert.match(page, /href="\/projeto"/);
+  assert.match(header, /href="\/projeto"/);
   assert.doesNotMatch(page, /className="lab-section"/);
   assert.doesNotMatch(page, /className="real-project-section/);
   assert.match(laboratory, /Seu primeiro repositório/);

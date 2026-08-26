@@ -730,6 +730,89 @@ a {
   font-style: normal;
 }
 
+.journey-status {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 420px);
+  align-items: center;
+  gap: 70px;
+  padding-block: 54px 20px;
+}
+
+.journey-status-copy h2 {
+  margin: 0 0 9px;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.055em;
+}
+
+.journey-status-copy p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.journey-status-progress {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.46);
+}
+
+.journey-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #70786d;
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.journey-status-head strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.journey-status-progress .progress-track {
+  margin: 14px 0 10px;
+  background: #d9d5cb;
+}
+
+.journey-status-progress small {
+  color: #8b9088;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.how-it-works {
+  padding-block: 68px;
+}
+
+.how-it-works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 38px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.how-it-works-grid article {
+  min-height: 190px;
+  padding: 26px;
+  background: var(--paper);
+}
+
+.how-it-works-grid article > span {
+  display: block;
+  margin-bottom: 34px;
+  color: var(--accent);
+  font: 700 10px/1 var(--font-mono);
+}
+
+.how-it-works-grid h3 { margin: 0 0 8px; font-size: 17px; }
+.how-it-works-grid p { max-width: 30ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
 .course-section,
 .real-project-section {
   padding-block: 120px;
@@ -881,6 +964,21 @@ a {
 
 .module-row.active .module-meta {
   color: var(--lime);
+}
+
+.module-row.completed:not(.active) .module-icon {
+  border-color: rgba(140, 173, 18, 0.35);
+  background: rgba(200, 241, 58, 0.13);
+  color: var(--lime-dark);
+}
+
+.module-detail {
+  color: #a0a59b;
+  font-size: 7px;
+}
+
+.module-row.active .module-detail {
+  color: #84909e;
 }
 
 .current-lesson {
@@ -4154,6 +4252,22 @@ a {
   color: var(--white);
 }
 
+.mission-done-box {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed #3c4652;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.mission-done-box strong { font: 700 9px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.mission-done-box p,
+.mission-hint { margin: 7px 0 0; color: #87919f; font-size: 10px; line-height: 1.5; }
+.mission-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.hint-button, .reset-button { border: 0; padding: 0; background: transparent; color: #8993a1; font: 700 9px/1 var(--font-mono); text-transform: uppercase; cursor: pointer; }
+.hint-button { color: var(--lime); }
+.hint-button:hover, .reset-button:hover { color: var(--white); }
+.mission-hint { padding: 9px; border-left: 2px solid var(--lime); background: rgba(200, 241, 58, .05); }
+
 .interactive-terminal {
   display: flex;
   flex-direction: column;
@@ -4477,6 +4591,11 @@ a {
 }
 
 @media (max-width: 1000px) {
+  .journey-status {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
   .hero::before {
     background:
       linear-gradient(180deg, rgba(12, 16, 23, 0.78), rgba(12, 16, 23, 0.28) 52%, rgba(12, 16, 23, 0.92)),
@@ -4667,6 +4786,29 @@ a {
   .lab-section,
   .real-project-section {
     padding-block: 85px;
+  }
+
+  .journey-status {
+    gap: 24px;
+    padding-block: 40px 8px;
+  }
+
+  .how-it-works {
+    padding-block: 48px;
+  }
+
+  .how-it-works-grid {
+    grid-template-columns: 1fr;
+    margin-top: 26px;
+  }
+
+  .how-it-works-grid article {
+    min-height: auto;
+    padding: 22px;
+  }
+
+  .how-it-works-grid article > span {
+    margin-bottom: 20px;
   }
 
   .section-intro {
