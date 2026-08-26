@@ -360,6 +360,14 @@ export default function LaboratoryPage() {
                   <p>{terminalState.committed ? "Você criou um repositório e registrou seu primeiro estado." : "Complete os cinco passos no terminal."}</p>
                 </div>
               </div>
+              {terminalState.committed && (
+                <div className="mission-next-module">
+                  <span>PRÓXIMO MÓDULO</span>
+                  <strong>Commits: escreva checkpoints úteis</strong>
+                  <p>Agora que você criou seu primeiro commit, aprenda a construir um histórico que outras pessoas conseguem entender.</p>
+                  <Link href="/?modulo=02#curso">Continuar para o módulo 02 <span>→</span></Link>
+                </div>
+              )}
               <div className="mission-done-box">
                 <strong>Definição de pronto</strong>
                 <p>A missão está concluída quando os cinco passos aparecem como feitos e o primeiro commit existe no histórico.</p>

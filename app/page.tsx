@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { KeyboardEvent } from "react";
+import { KeyboardEvent, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { BranchLesson } from "./components/BranchLesson";
 import { CommitLesson } from "./components/CommitLesson";
@@ -32,6 +32,14 @@ export default function Home() {
     modules: progressModules,
   } = useCourseProgress();
   const hasProgress = completedModules > 0 || activeModule !== "01";
+
+  useEffect(() => {
+    const requestedModule = new URLSearchParams(window.location.search).get("modulo");
+    if (requestedModule && modules.some((module) => module.id === requestedModule)) {
+      setActiveModule(requestedModule);
+      window.requestAnimationFrame(() => document.querySelector("#curso")?.scrollIntoView({ behavior: "smooth" }));
+    }
+  }, [setActiveModule]);
 
   function scrollToCourse() {
     document.querySelector("#curso")?.scrollIntoView({ behavior: "smooth" });

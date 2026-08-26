@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { courseModules } from "../lib/course";
 
 type ModuleProgress = {
@@ -57,6 +57,32 @@ export function CourseProgressProvider({ children }: { children: ReactNode }) {
     if (hydrated) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }, [hydrated, progress]);
 
+  const setActiveModule = useCallback(
+    (moduleId: string) => setProgress((current) => ({ ...current, activeModule: moduleId })),
+    [],
+  );
+  const updateMissionStep = useCallback(
+    (moduleId: string, completedSteps: number, totalSteps: number) =>
+      setProgress((current) => ({
+        ...current,
+        activeModule: moduleId,
+        modules: {
+          ...current.modules,
+          [moduleId]: { completed: completedSteps >= totalSteps, currentStep: completedSteps, completedSteps },
+        },
+      })),
+    [],
+  );
+  const completeMission = useCallback(
+    (moduleId: string, totalSteps: number) =>
+      setProgress((current) => ({
+        ...current,
+        activeModule: moduleId,
+        modules: { ...current.modules, [moduleId]: { completed: true, currentStep: totalSteps, completedSteps: totalSteps } },
+      })),
+    [],
+  );
+
   const value = useMemo(() => {
     const completedModules = Object.values(progress.modules).filter((module) => module.completed).length;
     return {
@@ -64,31 +90,11 @@ export function CourseProgressProvider({ children }: { children: ReactNode }) {
       hydrated,
       completedModules,
       completionPercent: Math.round((completedModules / courseModules.length) * 100),
-      setActiveModule: (moduleId: string) => setProgress((current) => ({ ...current, activeModule: moduleId })),
-      updateMissionStep: (moduleId: string, completedSteps: number, totalSteps: number) =>
-        setProgress((current) => ({
-          ...current,
-          activeModule: moduleId,
-          modules: {
-            ...current.modules,
-            [moduleId]: {
-              completed: completedSteps >= totalSteps,
-              currentStep: completedSteps,
-              completedSteps,
-            },
-          },
-        })),
-      completeMission: (moduleId: string, totalSteps: number) =>
-        setProgress((current) => ({
-          ...current,
-          activeModule: moduleId,
-          modules: {
-            ...current.modules,
-            [moduleId]: { completed: true, currentStep: totalSteps, completedSteps: totalSteps },
-          },
-        })),
+      setActiveModule,
+      updateMissionStep,
+      completeMission,
     };
-  }, [hydrated, progress]);
+  }, [completeMission, hydrated, progress, setActiveModule, updateMissionStep]);
 
   return <CourseProgressContext.Provider value={value}>{children}</CourseProgressContext.Provider>;
 }

@@ -4278,6 +4278,18 @@ a {
 .hint-button:hover, .reset-button:hover { color: var(--white); }
 .mission-hint { padding: 9px; border-left: 2px solid var(--lime); background: rgba(200, 241, 58, .05); }
 
+.mission-next-module {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid rgba(200, 241, 58, .3);
+  background: rgba(200, 241, 58, .07);
+}
+
+.mission-next-module > span { color: var(--lime); font: 700 9px/1 var(--font-mono); letter-spacing: .08em; }
+.mission-next-module strong { display: block; margin-top: 7px; color: var(--white); font-size: 12px; }
+.mission-next-module p { margin: 7px 0 10px; color: #a9b2bd; font-size: 10px; line-height: 1.5; }
+.mission-next-module a { color: var(--lime); font: 700 9px/1 var(--font-mono); text-transform: uppercase; }
+
 .interactive-terminal {
   display: flex;
   flex-direction: column;
