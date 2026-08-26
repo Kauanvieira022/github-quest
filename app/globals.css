@@ -147,6 +147,16 @@ a {
   box-shadow: 0 0 10px rgba(200, 241, 58, 0.7);
 }
 
+.mobile-menu-button {
+  display: none;
+  border: 1px solid var(--line-dark);
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--white);
+  font: 700 9px/1 var(--font-mono);
+  text-transform: uppercase;
+}
+
 .header-progress {
   display: flex;
   align-items: center;
@@ -4342,6 +4352,22 @@ a {
   font-size: 11px;
 }
 
+.terminal-form button {
+  border: 1px solid #3c4652;
+  padding: 7px 10px;
+  background: transparent;
+  color: #aeb8c4;
+  font: 700 9px/1 var(--font-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.terminal-form button:hover,
+.terminal-form button:focus-visible {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
 .terminal-footer {
   min-height: 40px;
   display: flex;
@@ -4684,9 +4710,33 @@ a {
     height: 72px;
   }
 
-  .site-header nav,
+  .mobile-menu-button {
+    display: block;
+  }
+
   .header-progress span:last-child {
     display: none;
+  }
+
+  .site-header nav {
+    display: none;
+    position: absolute;
+    top: 62px;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    min-width: 180px;
+    padding: 8px;
+    border: 1px solid var(--line-dark);
+    background: var(--night);
+  }
+
+  .site-header nav.open {
+    display: flex;
+  }
+
+  .site-header nav a {
+    padding: 12px;
   }
 
   .header-progress {

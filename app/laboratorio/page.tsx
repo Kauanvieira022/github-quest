@@ -399,6 +399,7 @@ export default function LaboratoryPage() {
                     spellCheck={false}
                     aria-label="Digite um comando Git"
                   />
+                  <button type="submit" aria-label="Executar comando">Executar</button>
                 </form>
                 <div ref={terminalEnd} />
               </div>

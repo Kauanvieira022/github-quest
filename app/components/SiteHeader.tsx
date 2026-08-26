@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 type SiteHeaderProps = {
   current: "inicio" | "laboratorio" | "projeto";
@@ -6,23 +9,39 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ current, journeyLabel = "01/08" }: SiteHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   return (
     <header className="site-header">
       <Link className="logo" href="/" aria-label="GitHub Quest — início">
         <span className="logo-mark">GQ</span>
         <span>GitHub Quest</span>
       </Link>
-      <nav aria-label="Navegação principal">
-        <Link className={current === "inicio" ? "active" : ""} href="/#curso">
+      <button
+        className="mobile-menu-button"
+        type="button"
+        aria-expanded={menuOpen}
+        aria-controls="site-navigation"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? "Fechar" : "Menu"}
+      </button>
+      <nav id="site-navigation" className={menuOpen ? "open" : ""} aria-label="Navegação principal">
+        <Link onClick={closeMenu} className={current === "inicio" ? "active" : ""} href="/#curso">
           Curso
         </Link>
         <Link
+          onClick={closeMenu}
           className={current === "laboratorio" ? "active" : ""}
           href="/laboratorio"
         >
           Laboratório
         </Link>
-        <Link className={current === "projeto" ? "active" : ""} href="/projeto">
+        <Link onClick={closeMenu} className={current === "projeto" ? "active" : ""} href="/projeto">
           Projeto real
         </Link>
       </nav>
