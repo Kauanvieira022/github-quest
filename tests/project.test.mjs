@@ -20,6 +20,8 @@ test("presents GitHub Quest as an interactive Git course", async () => {
   assert.match(laboratory, /Seu primeiro repositório/);
   assert.match(laboratory, /git init/);
   assert.match(laboratory, /git commit -m/);
+  assert.match(laboratory, /body\.scrollTo/);
+  assert.doesNotMatch(laboratory, /scrollIntoView/);
   assert.match(project, /O curso pratica/);
   assert.match(project, /Achievements como consequência/);
 });

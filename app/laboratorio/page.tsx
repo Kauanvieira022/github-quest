@@ -58,7 +58,7 @@ export default function LaboratoryPage() {
   const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [hintVisible, setHintVisible] = useState(false);
-  const terminalEnd = useRef<HTMLDivElement>(null);
+  const terminalBody = useRef<HTMLDivElement>(null);
   const terminalInput = useRef<HTMLInputElement>(null);
   const terminalMounted = useRef(false);
 
@@ -100,7 +100,9 @@ export default function LaboratoryPage() {
       terminalMounted.current = true;
       return;
     }
-    terminalEnd.current?.scrollIntoView({ behavior: "smooth" });
+    const body = terminalBody.current;
+    if (!body) return;
+    body.scrollTo({ top: body.scrollHeight, behavior: "smooth" });
   }, [entries]);
 
   const completedSteps = useMemo(
@@ -379,7 +381,7 @@ export default function LaboratoryPage() {
                 <p>quest@lab:~/meu-projeto</p>
                 <button onClick={(event) => { event.stopPropagation(); setEntries([]); }}>limpar</button>
               </div>
-              <div className="terminal-body" aria-live="polite">
+              <div ref={terminalBody} className="terminal-body" aria-live="polite">
                 {entries.map((entry, index) => (
                   <div className={`terminal-entry ${entry.tone ?? ""}`} key={`${index}-${entry.command}`}>
                     {entry.command && <p><span className="prompt">$</span> {entry.command}</p>}
@@ -401,7 +403,6 @@ export default function LaboratoryPage() {
                   />
                   <button type="submit" aria-label="Executar comando">Executar</button>
                 </form>
-                <div ref={terminalEnd} />
               </div>
               <div className="terminal-footer">
                 <span>Simulação local — nenhum arquivo do seu computador será alterado.</span>
